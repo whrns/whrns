@@ -1,6 +1,7 @@
 // i18n.js - Optimized Google Translate & Common UI Logic (Vanilla JS)
 (function (ns) {
     ns.PAGE_LANG = 'ko';
+    ns.DEFAULT_LANG = 'en';
     ns.SUPPORT_LANGS = ['ko', 'en', 'ja', 'zh-CN'];
 
     // Web Storage Management
@@ -51,7 +52,7 @@
     };
 
     ns.updateUI = () => {
-        const saved = loadLang() || 'ko';
+        const saved = loadLang() || ns.DEFAULT_LANG;
         const buttons = document.querySelectorAll('[id^=btn_lang_]');
 
         buttons.forEach(btn => {
@@ -72,7 +73,11 @@
     // Initialization logic to keep translate state synced with localStorage
     ns.initTranslateState = () => {
         try {
-            const saved = loadLang();
+            let saved = loadLang();
+            if (!saved) {
+                saved = ns.DEFAULT_LANG;
+                saveLang(saved);
+            }
             if (saved && saved !== ns.PAGE_LANG) {
                 const want = `/ko/${saved}`;
                 const cookieStr = document.cookie.split('; ').find(row => row.startsWith('googtrans='));
@@ -81,7 +86,7 @@
                 if (currentCookie !== want) {
                     ns.setTransCookie(saved);
                 }
-            } else if (!saved || saved === 'ko') {
+            } else if (saved === 'ko') {
                 ns.clearTransCookie();
             }
         } catch (e) { console.error("Translate init error:", e); }
