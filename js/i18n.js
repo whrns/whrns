@@ -19,22 +19,28 @@
 
     // Robust Cookie Management for Google Translate
     ns.setTransCookie = (lang) => {
-        const cookieVal = encodeURIComponent(`/ko/${lang}`);
+        const cookieVal = `/ko/${lang}`;
         const date = new Date();
         date.setFullYear(date.getFullYear() + 1); // 1 year expiration
         const expires = `; expires=${date.toUTCString()}`;
-        const host = location.hostname.replace('www.', '');
-        const domainStr = host ? `; domain=${host}` : '';
+        const host = location.hostname.replace(/^www\./, '');
 
-        document.cookie = `googtrans=${cookieVal}${expires}; path=/${domainStr}; SameSite=Lax`;
+        document.cookie = `googtrans=${cookieVal}${expires}; path=/; SameSite=Lax`;
+        if (host) {
+            document.cookie = `googtrans=${cookieVal}${expires}; path=/; domain=${host}; SameSite=Lax`;
+            document.cookie = `googtrans=${cookieVal}${expires}; path=/; domain=.${host}; SameSite=Lax`;
+        }
     };
 
     ns.clearTransCookie = () => {
         const exp = "; expires=Thu, 01 Jan 1970 00:00:00 UTC";
-        const host = location.hostname.replace('www.', '');
-        const domainStr = host ? `; domain=${host}` : '';
+        const host = location.hostname.replace(/^www\./, '');
 
-        document.cookie = `googtrans=${exp}; path=/${domainStr}`;
+        document.cookie = `googtrans=${exp}; path=/`;
+        if (host) {
+            document.cookie = `googtrans=${exp}; path=/; domain=${host}`;
+            document.cookie = `googtrans=${exp}; path=/; domain=.${host}`;
+        }
     };
 
     ns.changeLang = (lang) => {
@@ -86,11 +92,17 @@
                 if (currentCookie !== want) {
                     ns.setTransCookie(saved);
                 }
+                if (!location.hash.includes('googtrans(')) {
+                    history.replaceState(null, '', `${location.pathname}${location.search}#googtrans(ko|${saved})`);
+                }
             } else if (saved === 'ko') {
                 ns.clearTransCookie();
             }
         } catch (e) { console.error("Translate init error:", e); }
     };
+
+    // Apply cookie/hash state immediately before Google Translate loads
+    ns.initTranslateState();
 
     // Google Translate Init Callback
     window.googleTranslateElementInit = function () {
