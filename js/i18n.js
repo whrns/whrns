@@ -1,5 +1,28 @@
 // i18n.js - Optimized Google Translate & Common UI Logic (Vanilla JS)
 (function (ns) {
+    // Hide Google Translate top banner & tooltip
+    if (!document.getElementById('gt-hide-banner-style')) {
+        const style = document.createElement('style');
+        style.id = 'gt-hide-banner-style';
+        style.textContent = `
+            body > .skiptranslate,
+            .goog-te-banner-frame,
+            iframe.goog-te-banner-frame,
+            iframe.VIpgJd-ZVi9od-ORHb-OEVmcd,
+            .VIpgJd-ZVi9od-ORHb,
+            #goog-gt-tt,
+            .goog-te-balloon-frame {
+                display: none !important;
+                visibility: hidden !important;
+                height: 0 !important;
+            }
+            body {
+                top: 0px !important;
+            }
+        `;
+        (document.head || document.documentElement).appendChild(style);
+    }
+
     ns.PAGE_LANG = 'ko';
     ns.DEFAULT_LANG = 'en';
     ns.SUPPORT_LANGS = ['ko', 'en', 'ja', 'zh-CN'];
